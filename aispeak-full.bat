@@ -3,7 +3,7 @@ REM IndexTTS Full Command
 REM This batch file allows you to call IndexTTS from anywhere with all options
 
 REM Set the IndexTTS installation directory
-set INDEXTTS_DIR=E:\Github\index-tts
+set INDEXTTS_DIR=E:\Github\index-tts2
 
 REM Activate virtual environment and run CLI
 set PYTHONPATH=%INDEXTTS_DIR%

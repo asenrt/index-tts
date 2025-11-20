@@ -87,6 +87,29 @@ class TTSServer:
         print("Install one of: pip install playsound OR pip install sounddevice soundfile OR pip install pygame")
         return False
     
+    def adjust_speed(self, audio_path, speed):
+        """Adjust audio playback speed using librosa"""
+        try:
+            import librosa
+            import soundfile as sf
+            
+            # Load audio
+            y, sr = librosa.load(audio_path, sr=None)
+            
+            # Adjust speed (time-stretch) - librosa 0.10+ uses 'rate' parameter
+            y_fast = librosa.effects.time_stretch(y=y, rate=speed)
+            
+            # Save back to same file
+            sf.write(audio_path, y_fast, sr)
+            
+            print(f"Speed adjusted to {speed}x")
+            return audio_path
+        except Exception as e:
+            print(f"Warning: Could not adjust speed: {e}")
+            import traceback
+            traceback.print_exc()
+            return audio_path
+    
     def handle_request(self, request_data):
         """Process a TTS request"""
         try:
@@ -98,6 +121,9 @@ class TTSServer:
             emo_alpha = request_data.get("emo_alpha", 1.0)
             emo_vector = request_data.get("emo_vector", None)
             use_random = request_data.get("use_random", False)
+            speed = request_data.get("speed", 1.0)
+            
+            print(f"[DEBUG] Received request - Speed: {speed}, Text: {text[:50]}")
             
             if not text:
                 return {"status": "error", "message": "No text provided"}
@@ -114,6 +140,15 @@ class TTSServer:
                 verbose=False
             )
             
+            print(f"[DEBUG] Audio generated: {output_path}")
+            
+            # Apply speed adjustment if needed
+            if speed != 1.0:
+                print(f"[DEBUG] Applying speed adjustment: {speed}x")
+                output_path = self.adjust_speed(output_path, speed)
+            else:
+                print(f"[DEBUG] No speed adjustment needed (speed=1.0)")
+            
             # Play audio if requested
             if play:
                 self.play_audio(output_path)
@@ -121,6 +156,8 @@ class TTSServer:
             return {"status": "success", "output": output_path}
             
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             return {"status": "error", "message": str(e)}
     
     def start(self):
