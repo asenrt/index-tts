@@ -1,0 +1,15 @@
+
+gradio==3.48.0
+gradio_client==0.6.1
+librosa==0.10.2.post1
+numpy==1.26.4
+pandas==1.5.3
+scipy==1.11.4
+sentence-transformers==5.1.2
+soundfile==0.12.1
+torch==2.7.1+cu118
+torch-stoi==0.2.3
+torchaudio==2.7.1+cu118
+torchvision==0.22.1+cu118
+transformers==4.57.1
+
