@@ -67,6 +67,56 @@ aispeak.bat "Text" --surprised 0.5 --calm 0.5
 
 ---
 
+## Advanced Generation Parameters (Speed vs Quality Trade-offs)
+
+### Quality Presets
+
+**Fast Mode** (Real-time chat, quick responses):
+- Faster generation, slightly lower quality
+- Use when: Interactive conversations, immediate feedback needed
+- Parameters: `num_beams=1, temperature=0.9`
+
+**Balanced Mode** (Default):
+- Good balance of speed and quality
+- Use when: General purpose usage
+- Parameters: `num_beams=3, temperature=0.8` (default)
+
+**Quality Mode** (Final output, presentations):
+- Best quality, slower generation
+- Use when: Important announcements, recorded content
+- Parameters: `num_beams=5, temperature=0.7, repetition_penalty=15.0`
+
+### Available Generation Parameters
+
+| Parameter | Default | Range | Effect |
+|-----------|---------|-------|--------|
+| `num_beams` | 3 | 1-10 | Beam search paths. 1=fastest (greedy), 5+=best quality |
+| `temperature` | 0.8 | 0.1-2.0 | Sampling randomness. Lower=deterministic, Higher=creative |
+| `top_p` | 0.8 | 0.0-1.0 | Nucleus sampling threshold |
+| `top_k` | 30 | 1-100 | Top-k sampling limit |
+| `repetition_penalty` | 10.0 | 1.0-20.0 | Penalize repetition. Higher=less repetition |
+| `max_mel_tokens` | 1500 | 100-3000 | Maximum output length |
+| `do_sample` | True | True/False | Enable sampling (False=greedy, faster) |
+
+### Speed Optimization Tips
+
+**For fastest generation:**
+```bash
+--num-beams 1 --temperature 0.9
+```
+
+**For best quality:**
+```bash
+--num-beams 5 --temperature 0.7 --repetition-penalty 15.0
+```
+
+**Model Architecture:**
+- IndexTTS2 uses a **single model** - no smaller/faster variants
+- Speed is controlled via generation parameters only
+- Trade-off: Speed ↔ Quality (adjust num_beams)
+
+---
+
 ## Context-Based Recommendations
 
 ### When Explaining Concepts
@@ -189,14 +239,47 @@ speak("This is a long explanation that will be streamed...", emotion="calm", spe
 
 ### Command Line Decision Tree
 ```powershell
-# Short greeting
-aispeak.bat "Hi there!" --emotion happy
+# Short greeting (fast mode)
+aispeak.bat "Hi there!" --emotion happy --num-beams 1
 
-# Medium explanation (1-3 sentences)
-aispeak.bat "Here's what I found. The results are interesting. Let me explain." --emotion calm
+# Medium explanation (balanced)
+aispeak.bat "Here's what I found. The results are interesting." --emotion calm
 
-# Long response (4+ sentences)
-aispeak-stream.bat "This is a comprehensive answer. It has multiple sentences. Each will be spoken as ready. This provides immediate feedback." --emotion calm --speed 0.9
+# Long response with streaming (quality mode for important content)
+aispeak-stream.bat "This is comprehensive. Multiple sentences." --emotion calm --speed 0.9 --num-beams 5
+
+# Real-time chat (prioritize speed)
+aispeak-stream.bat "Quick response here." --emotion neutral --num-beams 1 --temperature 0.9
+```
+
+---
+
+## Complete Command Reference
+
+### Single Sentence/Short Text
+```bash
+aispeak.bat "text" [options]
+
+Options:
+  -v, --voice NAME           Voice name (Madison, Marty, etc.)
+  --emotion NAME             Predefined emotion
+  --speed N                  Playback speed (0.5-2.0)
+  --num-beams N              Beam search (1=fast, 3=default, 5=quality)
+  --temperature N            Sampling temperature (0.1-2.0)
+  --repetition-penalty N     Repetition penalty (1.0-20.0)
+  --top-p N                  Nucleus sampling (0.0-1.0)
+  --top-k N                  Top-k sampling (1-100)
+  -o, --output PATH          Save to file
+  --no-play                  Don't auto-play
+  --port N                   Server port (default: 9999)
+```
+
+### Long Text (Streaming)
+```bash
+aispeak-stream.bat "text" [options]
+
+Same options as above. Text is automatically split into sentences
+and processed with smart buffering for smooth playback.
 ```
 
 ---

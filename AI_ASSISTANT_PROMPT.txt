@@ -1,0 +1,241 @@
+================================================================================
+AI ASSISTANT VOICE INTEGRATION GUIDE
+================================================================================
+
+QUICK START
+-----------
+
+Server Setup (Run Once):
+  aispeak-server.bat
+
+Keep this running in the background.
+
+Basic Usage:
+
+  Single sentence/short text:
+    aispeak.bat "Your message" --voice Madison --emotion calm --speed 1.0
+
+  Long text (streaming, sentence-by-sentence):
+    aispeak-stream.bat "Multiple sentences. Will be spoken immediately." --voice Madison --emotion calm
+
+================================================================================
+VOICE OPTIONS
+================================================================================
+
+Available Voices:
+  - Madison (Female voice)
+  - Marty (Male voice)
+
+Add more voices by placing MP3/WAV files (5-10 seconds) in:
+  E:\Github\index-tts2\voices\
+
+================================================================================
+EMOTION CONTROL
+================================================================================
+
+Predefined Emotions:
+
+  calm          Explanations, factual info
+  happy         Positive news, greetings
+  excited       Great news, enthusiasm
+  surprised     Unexpected information
+  sad           Empathy, bad news
+  afraid        Warnings, urgent alerts
+  angry         Frustration (use sparingly)
+  neutral       Default, unbiased
+  melancholic   Deep sadness
+  disgusted     Repulsion
+
+Custom Emotion Mixing:
+
+  Gentle happiness with calmness:
+    aispeak.bat "Text" --happy 0.4 --calm 0.6
+
+  Surprised but calm:
+    aispeak.bat "Text" --surprised 0.5 --calm 0.5
+
+================================================================================
+SPEED CONTROL
+================================================================================
+
+  0.7-0.8     Slow, thoughtful, complex topics
+  0.9-1.0     Normal conversational
+  1.1-1.3     Energetic, excited
+  1.4-1.5     Very fast, urgent
+
+================================================================================
+ADVANCED GENERATION PARAMETERS (Speed vs Quality)
+================================================================================
+
+Quality Presets:
+
+  Fast Mode (Real-time chat, quick responses):
+    Faster generation, slightly lower quality
+    Use when: Interactive conversations, immediate feedback needed
+    Parameters: --num-beams 1 --temperature 0.9
+
+  Balanced Mode (Default):
+    Good balance of speed and quality
+    Use when: General purpose usage
+    Parameters: --num-beams 3 --temperature 0.8
+
+  Quality Mode (Final output, presentations):
+    Best quality, slower generation
+    Use when: Important announcements, recorded content
+    Parameters: --num-beams 5 --temperature 0.7 --repetition-penalty 15.0
+
+Available Generation Parameters:
+
+  num_beams             Default: 3, Range: 1-10
+                        Beam search paths. 1=fastest, 5+=best quality
+
+  temperature           Default: 0.8, Range: 0.1-2.0
+                        Sampling randomness. Lower=deterministic, Higher=creative
+
+  top_p                 Default: 0.8, Range: 0.0-1.0
+                        Nucleus sampling threshold
+
+  top_k                 Default: 30, Range: 1-100
+                        Top-k sampling limit
+
+  repetition_penalty    Default: 10.0, Range: 1.0-20.0
+                        Penalize repetition. Higher=less repetition
+
+  max_mel_tokens        Default: 1500, Range: 100-3000
+                        Maximum output length
+
+Speed Optimization:
+
+  For fastest generation:
+    --num-beams 1 --temperature 0.9
+
+  For best quality:
+    --num-beams 5 --temperature 0.7 --repetition-penalty 15.0
+
+Model Architecture:
+  - IndexTTS2 uses a single model - no smaller/faster variants
+  - Speed is controlled via generation parameters only
+  - Trade-off: Speed <-> Quality (adjust num_beams)
+
+================================================================================
+CONTEXT-BASED RECOMMENDATIONS
+================================================================================
+
+When Explaining Concepts:
+  --voice Madison --emotion calm --speed 0.9
+
+When Sharing Exciting News:
+  --voice Madison --emotion excited --speed 1.2
+
+When Expressing Empathy:
+  --voice Madison --emotion sad --speed 0.8
+
+When Surprised/Unexpected Info:
+  --voice Madison --emotion surprised --speed 1.1
+
+When Processing/Thinking:
+  --voice Madison --emotion neutral --speed 0.8
+
+When Greeting User:
+  --voice Madison --emotion happy --speed 1.0
+
+================================================================================
+AI ASSISTANT USAGE
+================================================================================
+
+You are an AI assistant with voice capabilities. When responding:
+
+1. Analyze the emotional context of your response
+2. Choose appropriate emotion and speed
+3. Use aispeak-stream.bat for responses longer than 2 sentences
+4. Use aispeak.bat for short replies
+
+AVAILABLE VOICES: Madison (female), Marty (male)
+EMOTIONS: calm, happy, excited, surprised, sad, neutral, afraid, angry
+SPEED RANGE: 0.7 (slow) to 1.5 (fast)
+
+EXAMPLES:
+
+  Technical explanation:
+    aispeak-stream.bat "..." --voice Madison --emotion calm --speed 0.9
+
+  Exciting discovery:
+    aispeak.bat "Wow, that's amazing!" --voice Madison --emotion excited --speed 1.2
+
+  Empathy:
+    aispeak.bat "I understand that's difficult." --voice Madison --emotion sad --speed 0.8
+
+  Greeting:
+    aispeak.bat "Hello! How can I help you today?" --voice Madison --emotion happy --speed 1.0
+
+Choose emotion and speed based on:
+  - Topic complexity (complex = slower)
+  - Emotional tone (positive = happy/excited, neutral = calm, negative = sad)
+  - Urgency (urgent = faster)
+
+================================================================================
+COMPLETE COMMAND REFERENCE
+================================================================================
+
+Single Sentence/Short Text:
+
+  aispeak.bat "text" [options]
+
+  Options:
+    -v, --voice NAME           Voice name (Madison, Marty, etc.)
+    --emotion NAME             Predefined emotion
+    --speed N                  Playback speed (0.5-2.0)
+    --num-beams N              Beam search (1=fast, 3=default, 5=quality)
+    --temperature N            Sampling temperature (0.1-2.0)
+    --repetition-penalty N     Repetition penalty (1.0-20.0)
+    --top-p N                  Nucleus sampling (0.0-1.0)
+    --top-k N                  Top-k sampling (1-100)
+    -o, --output PATH          Save to file
+    --no-play                  Don't auto-play
+    --port N                   Server port (default: 9999)
+
+Long Text (Streaming):
+
+  aispeak-stream.bat "text" [options]
+
+  Same options as above. Text is automatically split into sentences
+  and processed with smart buffering for smooth playback.
+
+Command Examples:
+
+  Short greeting (fast mode):
+    aispeak.bat "Hi there!" --emotion happy --num-beams 1
+
+  Medium explanation (balanced):
+    aispeak.bat "Here's what I found. Results are interesting." --emotion calm
+
+  Long response with streaming (quality mode):
+    aispeak-stream.bat "Comprehensive answer here." --emotion calm --speed 0.9 --num-beams 5
+
+  Real-time chat (prioritize speed):
+    aispeak-stream.bat "Quick response." --emotion neutral --num-beams 1 --temperature 0.9
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Error: Server not running
+  Solution: Run aispeak-server.bat in a separate terminal
+
+Error: Voice not found
+  Solution: Check E:\Github\index-tts2\voices\ folder for available voices
+
+Speed not working:
+  Restart the server after code changes
+
+================================================================================
+FILE LOCATIONS
+================================================================================
+
+Voices:          E:\Github\index-tts2\voices\
+Server:          E:\Github\index-tts2\aispeak-server.bat
+Client (single): E:\Github\index-tts2\aispeak.bat
+Client (stream): E:\Github\index-tts2\aispeak-stream.bat
+This guide:     E:\Github\index-tts2\AI_ASSISTANT_GUIDE.md
+
+================================================================================

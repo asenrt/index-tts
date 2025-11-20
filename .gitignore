@@ -5,6 +5,8 @@ __pycache__/
 .idea/
 .vscode/
 
+voices/
+
 # Environments.
 .venv*/
 venv*/
